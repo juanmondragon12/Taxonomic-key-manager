@@ -2,11 +2,19 @@
 
 [English](README.md)
 
-Convierte el PDF de una clave de identificación en una página donde cada paso muestra sus figuras al lado. No hay que instalar nada: funciona en el navegador, en Windows, Mac o Linux.
+Identificar un ejemplar toma tiempo, y buena parte se va en ir y volver entre el texto de la clave y sus figuras. Tener varias ventanas o pantallas abiertas para seguir una sola clave es incómodo.
+
+Hice el Preparador de claves para responder a esa necesidad. Convierte el PDF de una clave taxonómica en una página donde trabajas la clave y sus figuras al mismo tiempo: eliges un paso y sus figuras aparecen al lado. Así es más fácil recorrer la clave y la identificación se hace más cómoda.
+
+Es gratis y no hay que instalar nada: funciona en el navegador.
 
 **[Abrir el Preparador de claves](https://juanmondragon12.github.io/preparador-de-claves/)**
 
 ![El editor con los paneles de una lámina](img/editor-es.png)
+
+## Úsalo, propón y ayúdame a mejorarlo
+
+Pruébalo con tus propias claves y cuéntame cómo te fue. Para cualquier recomendación, solicitud o inconveniente, escribe a mondragonocampos@gmail.com o abre un [reporte en GitHub](https://github.com/juanmondragon12/preparador-de-claves/issues). Si algo falla, dime qué artículo usaste y en qué paso ocurrió. Si programas, también puedes proponer cambios al código.
 
 ## Cómo se usa
 
@@ -29,14 +37,11 @@ Tus PDF no salen de tu computador. Los trabajos se guardan en el navegador, que 
 - El recorte automático acertó el 75 % de los paneles en 34 obras que no se usaron para ajustarlo. Revisa cada lámina.
 - Se hizo con claves de escarabajos (Scarabaeoidea). Debería leer otras claves dicotómicas, pero no se han probado.
 - Necesita un computador con ratón y un navegador reciente. La primera visita baja unos 45 MB; después funciona también sin internet.
+- Está probado en Windows con Edge. Falta probarlo en Mac, Linux, Safari y Firefox; si lo usas ahí, cuéntame.
 
 ## Derechos sobre las figuras
 
 El programa es libre, pero el texto y las figuras de cada clave son de sus autores y editoriales. Antes de publicar una clave exportada, revisa la licencia del artículo y cítalo.
-
-## Problemas y preguntas
-
-Abre un [reporte](https://github.com/juanmondragon12/preparador-de-claves/issues) o escribe a mondragonocampos@gmail.com.
 
 ## Autor y licencia
 

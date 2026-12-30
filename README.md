@@ -2,11 +2,19 @@
 
 [Español](README.es.md)
 
-Turn the PDF of an identification key into a page where every couplet shows its figures next to it. Nothing to install: it runs in your browser, on Windows, Mac or Linux.
+Identifying a specimen takes time, and much of it goes into moving back and forth between the text of the key and its figures. Keeping several windows or screens open to follow a single key is uncomfortable.
+
+I made Key Preparer to meet that need. It turns the PDF of a taxonomic key into a page where you work with the key and its figures at the same time: choose a couplet and its figures appear next to it. The key is easier to move through, and identification becomes more comfortable.
+
+It is free and there is nothing to install: it runs in your browser.
 
 **[Open Key Preparer](https://juanmondragon12.github.io/preparador-de-claves/)**
 
 ![The editor with the panels of a plate](img/editor-en.png)
+
+## Use it, suggest, and help me improve it
+
+Try it with your own keys and tell me how it went. For any recommendation, request or problem, write to mondragonocampos@gmail.com or open an [issue on GitHub](https://github.com/juanmondragon12/preparador-de-claves/issues). If something fails, tell me which paper you used and at which step it happened. If you write code, you can also propose changes to it.
 
 ## How it works
 
@@ -29,14 +37,11 @@ Your PDFs never leave your computer. Projects are stored in your browser, which 
 - Automatic cropping got 75% of the panels right in 34 works that were not used to tune it. Check every plate.
 - It was made with keys to beetles (Scarabaeoidea). It should read other dichotomous keys, but they have not been tested.
 - It needs a computer with a mouse and a recent browser. The first visit downloads about 45 MB; after that it also works offline.
+- It has been tested on Windows with Edge. Mac, Linux, Safari and Firefox are still untested; if you use it there, let me know.
 
 ## Rights over the figures
 
 The program is free, but the text and figures of each key belong to their authors and publishers. Before publishing an exported key, check the licence of the paper and cite it.
-
-## Problems and questions
-
-Open an [issue](https://github.com/juanmondragon12/preparador-de-claves/issues) or write to mondragonocampos@gmail.com.
 
 ## Author and licence
 
