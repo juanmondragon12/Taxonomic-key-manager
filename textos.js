@@ -3,7 +3,7 @@
 window.TEXTOS=(()=>{
 const EN={
 /* editor: cabecera e inicio */
-'Preparador de claves':'Key Preparer','← Mis trabajos':'← My projects','Mis trabajos':'My projects','Reintentar':'Try again','Deshacer':'Undo','Exportar':'Export','Ver resultado':'View result',
+'Preparador de claves':'Key Preparer','← Mis trabajos':'← My projects','Mis trabajos':'My projects','Reintentar':'Try again','Deshacer':'Undo','Exportar':'Export','Ver resultado':'View result','Ver clave':'View key','Abrir en el editor':'Open in the editor','Preparando la clave…':'Getting the key ready…','Título y cita leídos del PDF. Revísalos: pueden venir incompletos.':'Title and citation read from the PDF. Check them: they may be incomplete.','Una sobre otra':'Stacked','Lado a lado':'Side by side',
 'Primero exporta':'Export first','Primero exporta. Trae todas las obras exportadas':'Export first. It includes every exported work','Descargar ZIP':'Download ZIP','Guardar copia':'Save a copy',
 'Descarga un archivo con el PDF y lo que llevas, para seguir después o en otro equipo':'Downloads a file with the PDF and your progress, to continue later or on another computer',
 'Suelta aquí el PDF de una clave, o haz clic para elegirlo':'Drop the PDF of a key here, or click to choose it','También sirve para abrir una copia guardada (.zip).':'You can also open a saved copy here (.zip).','Añadir un PDF o una copia':'Add a PDF or a saved copy',
@@ -26,12 +26,13 @@ const EN={
 'En «Clave», arrastra un rectángulo sobre cada columna de la clave y corrige lo que salga en «Pendientes».':'In “Key”, drag a rectangle over each column of the key and fix whatever appears under “To do”.',
 'En «Figuras», pulsa «Proponer paneles» o dibújalos sobre la página. El recorte automático acierta unos tres de cada cuatro: revísalos.':'In “Figures”, press “Propose panels” or draw them on the page. Automatic cropping gets about three out of four right: check them.',
 'Exporta y descarga el ZIP. Quien lo reciba lo descomprime y abre index.html, sin instalar nada.':'Export and download the ZIP. Whoever receives it unzips it and opens index.html, with nothing to install.',
+'Al volver, «Ver clave», junto a cada trabajo, abre la clave sin pasar por el editor.':'When you come back, “View key”, next to each project, opens the key without going through the editor.',
 'Tus PDF no salen de tu computador: todo ocurre dentro de este navegador.':'Your PDFs never leave your computer: everything happens inside this browser.',
 'Las figuras y el texto de cada clave son de sus autores. Antes de publicar una clave exportada, revisa la licencia del artículo y cítalo.':'The figures and text of each key belong to their authors. Before publishing an exported key, check the licence of the paper and cite it.',
 'Hecho por Juan Sebastián Mondragón Ocampo. Programa libre con licencia AGPL-3.0.':'Made by Juan Sebastián Mondragón Ocampo. Free software under the AGPL-3.0 licence.','Código y ayuda':'Source code and help',
 /* pasos y barra */
 '1. Datos':'1. Details','2. Clave':'2. Key','3. Figuras':'3. Figures','Seleccionar':'Select','Zona':'Area','Inicio':'Start','Añadir enlace':'Add link','Copiar texto':'Copy text','Crear paneles':'Create panels','Alejar':'Zoom out','Acercar':'Zoom in',
-'Selecciona el texto con el ratón y cópialo con {0}C.':'Select the text with the mouse and copy it with {0}C.',
+'Selecciona el texto con el ratón y cópialo con {0}C. Doble clic toma una palabra; triple clic, el párrafo.':'Select the text with the mouse and copy it with {0}C. Double-click takes a word; triple-click, the paragraph.',
 'Arrastra sobre la página para crear un panel; arrastra uno para moverlo, o su esquina para cambiar el tamaño.':'Drag on the page to create a panel; drag a panel to move it, or its corner to resize it.',
 'Haz clic en una alternativa para revisarla.':'Click a lead to check it.','Arrastra un rectángulo sobre cada columna de la clave, en orden de lectura.':'Drag a rectangle over each column of the key, in reading order.',
 'Haz clic al comienzo del renglón donde empieza una alternativa.':'Click at the beginning of the line where a lead starts.','Con una alternativa seleccionada, arrastra sobre la cita que no se leyó.':'With a lead selected, drag over the figure citation that was missed.',

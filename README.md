@@ -8,20 +8,21 @@ I made Key Preparer to meet that need. It turns the PDF of a taxonomic key into 
 
 It is free and there is nothing to install: it runs in your browser.
 
-**[Open Key Preparer](https://juanmondragon12.github.io/preparador-de-claves/)**
+**[Open Key Preparer](https://juanmondragon12.github.io/Taxonomic-key-manager/)**
 
 ![The editor with the panels of a plate](img/editor-en.png)
 
 ## Use it, suggest, and help me improve it
 
-Try it with your own keys and tell me how it went. For any recommendation, request or problem, write to mondragonocampos@gmail.com or open an [issue on GitHub](https://github.com/juanmondragon12/preparador-de-claves/issues). If something fails, tell me which paper you used and at which step it happened. If you write code, you can also propose changes to it.
+Try it with your own keys and tell me how it went. For any recommendation, request or problem, write to mondragonocampos@gmail.com or open an [issue on GitHub](https://github.com/juanmondragon12/Taxonomic-key-manager/issues). If something fails, tell me which paper you used and at which step it happened. If you write code, you can also propose changes to it.
 
 ## How it works
 
-1. Drop the PDF of a paper with a key.
+1. Drop the PDF of a paper with a key. The program fills in the title and citation with what it reads in the PDF; check them in **Details**.
 2. In **Key**, drag a rectangle over each column of the key. The program reads the couplets and lists what needs checking under **To do**.
 3. In **Figures**, press **Propose panels**, or draw them on the page. Drag the boxes to change the order of the letters.
 4. Press **Export**, then **Download ZIP**. Whoever receives it unzips it and opens `index.html` with a double click.
+5. When you come back, **View key**, next to each project, opens it without going through the editor. You can bookmark that page.
 
 ![The exported key](img/clave-en.png)
 

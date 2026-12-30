@@ -35,7 +35,7 @@ h2{font-size:16px;margin:16px 0 6px}
 #vista{flex:1;min-height:0;overflow:auto;padding:12px}
 #hoja{position:relative;margin:0 auto;background:#fff}
 #letras{position:absolute;left:0;top:0;transform-origin:0 0;color:transparent;cursor:text}#letras span{position:absolute;white-space:pre;line-height:1;transform-origin:0 0}#letras ::selection{background:#0b7a4b59}
-.copiar #capa{pointer-events:none}#hoja:not(.copiar) #letras{user-select:none}
+.copiar{cursor:text}.copiar #capa{pointer-events:none}#hoja:not(.copiar) #letras{user-select:none}
 #hoja img,#hoja svg{display:block;width:100%}#hoja svg{position:absolute;inset:0;height:100%;overflow:visible;touch-action:none;cursor:crosshair}
 svg text{font:600 7px "Segoe UI",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:2.2px}
 #lado{display:flex;flex-direction:column;border-left:1px solid #dfe4e1}
@@ -72,10 +72,11 @@ dialog .fila{justify-content:flex-end;margin-top:14px}
 <li data-t>Añade el PDF de un artículo con una clave. Tiene que traer texto que se pueda seleccionar; si es un escaneado, pásale OCR antes.</li>
 <li data-t>En «Clave», arrastra un rectángulo sobre cada columna de la clave y corrige lo que salga en «Pendientes».</li>
 <li data-t>En «Figuras», pulsa «Proponer paneles» o dibújalos sobre la página. El recorte automático acierta unos tres de cada cuatro: revísalos.</li>
-<li data-t>Exporta y descarga el ZIP. Quien lo reciba lo descomprime y abre index.html, sin instalar nada.</li></ol>
+<li data-t>Exporta y descarga el ZIP. Quien lo reciba lo descomprime y abre index.html, sin instalar nada.</li>
+<li data-t>Al volver, «Ver clave», junto a cada trabajo, abre la clave sin pasar por el editor.</li></ol>
 <p class="web" data-t hidden>Tus PDF no salen de tu computador: todo ocurre dentro de este navegador.</p>
 <p data-t>Las figuras y el texto de cada clave son de sus autores. Antes de publicar una clave exportada, revisa la licencia del artículo y cítalo.</p>
-<p class="nota"><span data-t>Hecho por Juan Sebastián Mondragón Ocampo. Programa libre con licencia AGPL-3.0.</span> <a href="https://github.com/juanmondragon12/preparador-de-claves" target="_blank" rel="noopener" data-t>Código y ayuda</a></p>
+<p class="nota"><span data-t>Hecho por Juan Sebastián Mondragón Ocampo. Programa libre con licencia AGPL-3.0.</span> <a href="https://github.com/juanmondragon12/Taxonomic-key-manager" target="_blank" rel="noopener" data-t>Código y ayuda</a></p>
 </main>
 <div id="editor" hidden>
 <nav id="tira" aria-label="Páginas del PDF"></nav>
@@ -154,10 +155,22 @@ async function inicio(){
   $('nombre').textContent=T('Preparador de claves');estado();
   try{
     const t=await api('/api/trabajos');
+    const ve=!WEB||navigator.serviceWorker?.controller;
     $('trabajos').replaceChildren(...t.map(x=>{const n=(x.titulo||'').replaceAll('_','')||x.id;
-      return h('div',{class:'fila'},boton([n,x.cita].filter(Boolean).join(' · '),()=>abrir(x.id),{'data-id':x.id,class:'bt abrir'}),boton(T('Guardar copia'),()=>copiar(x.id),{'data-copia':x.id}),WEB&&boton(T('Borrar'),()=>borrarTrabajo(x.id,n),{'data-borrar':x.id}))}));
+      return h('div',{class:'fila'},boton([n,x.cita].filter(Boolean).join(' · '),()=>abrir(x.id),{'data-id':x.id,class:'bt abrir',title:T('Abrir en el editor')}),
+        ve&&x.clave&&(x.al_dia?h('a',{class:'bt pri',href:enlace(`/ver/index.html?${x.id}`),target:'_blank','data-ver':x.id},T('Ver clave')):boton(T('Ver clave'),()=>verClave(x.id),{'data-ver':x.id,class:'bt pri'})),
+        boton(T('Guardar copia'),()=>copiar(x.id),{'data-copia':x.id}),WEB&&boton(T('Borrar'),()=>borrarTrabajo(x.id,n),{'data-borrar':x.id}))}));
     if(!t.length)$('trabajos').append(T('Todavía no hay ninguno.'));
   }catch(e){avisar(e.message)}
+}
+const enlace=u=>WEB?u.slice(1):u;
+/* si cambió desde la última vez, primero la exporta; la pestaña se abre en el clic porque después el navegador la bloquea */
+async function verClave(cual){
+  const w=open('','_blank');if(w){w.document.title=T('Ver clave');w.document.body.textContent=T('Preparando la clave…')}
+  estado(T('Exportando…'));
+  try{const r=await api(`/api/${cual}/exportar`,'');w?.location.replace(new URL(enlace(r.url),location.href))}
+  catch(e){w?.close();avisar(T('No se pudo exportar: {0}',e.message))}
+  if(!id)inicio();
 }
 async function bajar(url,nombre){
   try{const r=await pedir(url);if(!r.ok)throw Error(delMotor((await r.json()).error));const u=URL.createObjectURL(await r.blob());h('a',{href:u,download:nombre}).click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
@@ -168,10 +181,11 @@ async function borrarTrabajo(cual,n){
   if(!await preguntar(T('¿Borrar «{0}»?',n),{texto:T('Se borran el PDF y lo que llevas en este navegador. No se puede deshacer. Si quieres conservarlo, guarda antes una copia.'),botones:[T('Borrar')]}))return;
   try{await api(`/api/${cual}/borrar`,'')}catch(e){avisar(e.message)}inicio();
 }
+let leido;
 async function subir(f){
   if(!f)return;if(!/\.(pdf|zip)$/i.test(f.name))return avisar(T('Elige un PDF o una copia guardada (.zip).'));
   estado(T('Añadiendo el PDF…'));
-  try{const r=await api('/api/nuevo?nombre='+encodeURIComponent(f.name),f);if(WEB)MOTOR.permanente();await abrir(r.id)}catch(e){avisar(T('No se pudo añadir: {0}',e.message));estado()}
+  try{const r=await api('/api/nuevo?nombre='+encodeURIComponent(f.name),f);if(WEB)MOTOR.permanente();leido=r.leido&&r.id;await abrir(r.id)}catch(e){avisar(T('No se pudo añadir: {0}',e.message));estado()}
   $('archivo').value='';
 }
 async function abrir(cual){
@@ -209,12 +223,51 @@ function mini(n,alto){const e=h('img',{width:96,height:alto,alt:'','data-url':`/
 /* ---- texto de la página, invisible sobre la imagen, para seleccionarlo y copiarlo ---- */
 const copiando=()=>modo==='datos'||tool==='copiar';
 async function letras(cual,n){
-  const e=$('letras');e.replaceChildren();
+  const e=$('letras');e.replaceChildren();renglones=[];
   let r;try{r=await api(`/api/${cual}/texto/${n}`)}catch(x){return avisar(T('No pude leer el texto de la página: {0}',x.message))}
   if(id!==cual||pag!==n)return;
   e.replaceChildren(...r.flatMap(([x0,y0,x1,y1,t])=>[h('span',{style:`left:${x0}px;top:${y0}px;font-size:${Math.max(1,Math.min(y1-y0,x1-x0))}px`},t.map(([s,i])=>i?h('i',{},s):s)),'\n']));
   const s=[...e.children],an=s.map(x=>x.offsetWidth);s.forEach((x,i)=>{x.style.transform=`scaleX(${(r[i][2]-r[i][0])/(an[i]||1)})`});
+  renglones=r.map((l,i)=>({e:s[i],c:l.slice(0,4),b:l[5]}));
 }
+/* La selección del navegador salta a otra parte de la página cuando el ratón cae entre dos renglones.
+   Aquí se busca el bloque más cercano y, dentro de él, el renglón y la letra. */
+let renglones=[],ancla=null,raton;
+const lejos=(v,a,b)=>Math.max(a-v,0,v-b);
+function cercano(x,y){
+  const H=F.paginas[pag-1][1],bs=[];
+  for(const r of renglones){const b=bs[r.b]??=({b:r.b,c:[...r.c],rs:[]}),c=b.c;b.rs.push(r);c[0]=Math.min(c[0],r.c[0]);c[1]=Math.min(c[1],r.c[1]);c[2]=Math.max(c[2],r.c[2]);c[3]=Math.max(c[3],r.c[3])}
+  const todos=bs.filter(Boolean),de=ancla&&bs[ancla.b],orilla=c=>c[3]<H*.07||c[1]>H*.93;
+  /* al arrastrar, un encabezado o un pie de página que va fuera del orden de lectura metería toda la página */
+  const vale=b=>!de||b===de||!lejos(x,b.c[0],b.c[2])&&!lejos(y,b.c[1],b.c[3])||
+    !orilla(b.c)&&!(b.c[0]<de.c[2]&&b.c[2]>de.c[0]&&(b.b>de.b?b.c[3]<=de.c[1]+2:b.c[1]>=de.c[3]-2));
+  /* lo que queda libre a la derecha de un bloque es suyo hasta 8 puntos antes de la otra columna */
+  const libre=({c})=>Math.min(...todos.filter(o=>o.c[0]>=c[2]-2&&o.c[1]<c[3]+60&&o.c[3]>c[1]-60).map(o=>o.c[0]-Math.min(8,(o.c[0]-c[2])/2)),1e9);
+  const menor=(l,f)=>l.reduce((m,o)=>{const d=f(o);return d<m[0]?[d,o]:m},[1/0])[1];
+  const b=menor(todos.filter(vale),o=>lejos(y,o.c[1],o.c[3])+3*lejos(x,o.c[0]-8,libre(o)));if(!b)return null;
+  const medio=r=>(r.c[1]+r.c[3])/2,cerca=menor(b.rs,r=>Math.abs(y-medio(r))),fila=b.rs.filter(r=>Math.abs(medio(r)-medio(cerca))<(cerca.c[3]-cerca.c[1])*.4).sort((p,q)=>p.c[0]-q.c[0]);
+  const r=fila.findLast(q=>q.c[0]<=x)||fila[0],px=$('hoja').getBoundingClientRect().left+x*zoom,w=document.createTreeWalker(r.e,NodeFilter.SHOW_TEXT),g=document.createRange();let n,u;
+  while(n=w.nextNode()){u=n;for(let i=0;i<n.length;i++){g.setStart(n,i);g.setEnd(n,i+1);const k=g.getBoundingClientRect();if(px<(k.left+k.right)/2)return{n,i,b:b.b}}}
+  return{n:u,i:u.length,b:b.b};
+}
+const enHoja=e=>{const h=$('hoja').getBoundingClientRect();return cercano((e.clientX-h.left)/zoom,(e.clientY-h.top)/zoom)};
+function extender(){const p=enHoja(raton);if(p)getSelection().setBaseAndExtent(ancla.n,ancla.i,p.n,p.i)}
+$('vista').addEventListener('mousedown',e=>{
+  if(e.button||!copiando()||!renglones.length||e.target===$('vista')&&(e.offsetX>=e.target.clientWidth||e.offsetY>=e.target.clientHeight))return;
+  e.preventDefault();document.activeElement?.blur();const s=getSelection();
+  if(e.shiftKey&&ancla){raton=e;extender()}
+  else{
+    ancla=null;const p=ancla=enHoja(e),t=p.n.data;
+    if(e.detail===2){const letra=/[\p{L}\p{N}\p{M}'’-]/u;let a=p.i,z=p.i;while(a&&letra.test(t[a-1]))a--;while(z<t.length&&letra.test(t[z]))z++;return s.setBaseAndExtent(p.n,a,p.n,z)}
+    if(e.detail>2){const l=renglones.filter(r=>r.b===p.b);return s.setBaseAndExtent(l[0].e,0,l.at(-1).e,l.at(-1).e.childNodes.length)}
+    s.collapse(p.n,p.i);
+  }
+  raton=e;const mover=m=>{raton=m;extender()},v=$('vista');
+  /* al llegar al borde de la vista, la página se desplaza sola */
+  const reloj=setInterval(()=>{const c=v.getBoundingClientRect(),dy=raton.clientY<c.top?-15:raton.clientY>c.bottom?15:0,dx=raton.clientX<c.left?-15:raton.clientX>c.right?15:0;if(dx||dy){v.scrollBy(dx,dy);extender()}},30);
+  const fin=()=>{clearInterval(reloj);removeEventListener('mousemove',mover);removeEventListener('mouseup',fin);removeEventListener('blur',fin)};
+  addEventListener('mousemove',mover);addEventListener('mouseup',fin);addEventListener('blur',fin);
+});
 /* renglones seguidos y sin guion de corte; las cursivas viajan en la versión HTML */
 const seguido=t=>t.replace(/\u00ad\s*/g,'').replace(/(\p{Ll})-\s*\n\s*(?=\p{Ll})/gu,'$1').replace(/\s+/g,' ');
 $('letras').addEventListener('copy',e=>{
@@ -274,7 +327,7 @@ function pintar(){
 }
 function barra(){
   const herr=(t,v)=>boton(t,()=>{tool=v;pintar()},{'aria-pressed':String(tool===v),id:'h-'+v});
-  const copiar=T('Selecciona el texto con el ratón y cópialo con {0}C.',CTRL);
+  const copiar=T('Selecciona el texto con el ratón y cópialo con {0}C. Doble clic toma una palabra; triple clic, el párrafo.',CTRL);
   const ayuda=copiando()?copiar:{figuras:T('Arrastra sobre la página para crear un panel; arrastra uno para moverlo, o su esquina para cambiar el tamaño.'),
     clave:{sel:T('Haz clic en una alternativa para revisarla.'),zona:T('Arrastra un rectángulo sobre cada columna de la clave, en orden de lectura.'),inicio:T('Haz clic al comienzo del renglón donde empieza una alternativa.'),enlace:T('Con una alternativa seleccionada, arrastra sobre la cita que no se leyó.')}[tool]}[modo];
   const foco=document.activeElement?.id;
@@ -352,6 +405,7 @@ function panelDatos(){
   const impresa=campo('impresa',T('¿Qué número impreso tiene la página {0} del PDF, la que ves?',pag),pag-obra.folio,v=>{if(!/^\d+$/.test(v))return false;cambiar(()=>obra.folio=pag-+v,'folio')},{inputmode:'numeric'});
   return[!F.con_texto&&h('p',{class:'ojo',role:'alert'},T('Este PDF es una imagen: no trae texto. Pásale OCR (reconocimiento de texto) antes de preparar la clave.')),
     d('titulo',T('Título de la obra')),d('cita',T('Cita corta (autores y año)')),
+    leido===id&&h('p',{class:'ojo'},T('Título y cita leídos del PDF. Revísalos: pueden venir incompletos.')),
     h('p',{class:'nota'},T('Lo que escribas entre _guiones bajos_ sale en cursiva.')),impresa,
     h('p',{class:'nota'},T('Sirve para que las páginas se muestren con su número impreso. Si el número no coincide al pasar de página, vuelve a escribirlo.')),
     boton(T('Seguir con la clave'),()=>{modo='clave';tool=clave()?.zonas.length?'sel':'zona';pintar()},{class:'bt pri',id:'seguir'})];
@@ -643,7 +697,7 @@ $('exportar').onclick=async()=>{
   b.disabled=true;b.textContent=T('Exportando…');
   try{
     const r=await api(`/api/${id}/exportar`,'');
-    if(WEB&&!navigator.serviceWorker?.controller)$('ver').hidden=true;else{$('ver').href=WEB?r.url.slice(1):r.url;$('ver').removeAttribute('aria-disabled')}$('zip').disabled=false;
+    if(WEB&&!navigator.serviceWorker?.controller)$('ver').hidden=true;else{$('ver').href=enlace(r.url);$('ver').removeAttribute('aria-disabled')}$('zip').disabled=false;
     avisar((WEB?T('Clave exportada. Mírala con «Ver resultado» o bájala con «Descargar ZIP». Guarda también una copia del trabajo.'):T('Exportado en {0}.',r.carpeta))+' '+(r.errores?T('Quedan {0} errores por revisar en Pendientes.',r.errores):T('Sin errores.')));
   }catch(e){avisar(T('No se pudo exportar: {0}',e.message))}
   b.disabled=false;b.textContent=T('Exportar');

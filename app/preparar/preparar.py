@@ -12,7 +12,7 @@ obra.json:
                               citas: {"30B": {figs: [...], aviso}}, nuevas: [{caja: [p, x0, y0, x1, y1], figs}], revisada}}}]
   laminas: [{p, num, pie, caja, paneles: [{k, caja, pie}]}]
 Coordenadas en puntos del PDF desde arriba a la izquierda; páginas desde 1; alternativas desde 0."""
-import contextlib, functools, io, json, mimetypes, re, shutil, sys, tempfile, threading, traceback, webbrowser, zipfile
+import contextlib, functools, io, json, mimetypes, re, shutil, sys, tempfile, threading, traceback, webbrowser, zipfile, zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parent / 'claves'))
 import comun
+import portada
 import pymupdf
 import recortes
 
@@ -149,9 +150,7 @@ def exportar(id):
     """Escribe la obra en coleccion/ y rehace el visor y la lista de obras."""
     obra = leer(id); r = armar(TRABAJOS / id / 'obra.pdf', obra, id, COLECCION, True)[1]
     if not any(c['pasos'] for c in r['claves']): shutil.rmtree(COLECCION / id, ignore_errors=True); raise ValueError('todavía no hay ninguna clave leída')
-    ids = sorted(d.parent.name for d in COLECCION.glob('*/datos.js') if (TRABAJOS / d.parent.name / 'obra.json').exists())
-    nombre = lambda i: leer(i)['titulo'].replace('_', '') or i
-    (COLECCION / 'obras.js').write_text('const OBRAS=' + json.dumps({i: {'nombre': nombre(i)} for i in ids}, ensure_ascii=False), encoding='utf-8')
+    lista(id)
     visor = (BASE.parent / 'muestra/index.html').read_text(encoding='utf-8')
     assert visor.count("'vazdemello2026'") == 1, 'cambió el visor: revisar la obra por defecto'
     textos = '<script src="textos.js"></script>'         # con los textos, la pantalla final muestra el botón de idioma; en Gabinete no está
@@ -160,15 +159,31 @@ def exportar(id):
     return {'url': f'/ver/index.html?{id}', 'carpeta': str(COLECCION), 'errores': len(r['errores'])}
 
 
+def huella(id):
+    """Cambia si cambian el trabajo o el visor: dice si lo exportado sigue al día."""
+    return zlib.crc32(b''.join(f.read_bytes() for f in (TRABAJOS / id / 'obra.json', BASE.parent / 'muestra/index.html', BASE / 'textos.js')))
+
+
+def exportadas():
+    try: return json.loads((COLECCION / 'obras.js').read_text(encoding='utf-8').split('=', 1)[1])
+    except (OSError, IndexError, ValueError): return {}
+
+
+def lista(id=None):
+    """Rehace la lista de obras exportadas; `id` es la que se acaba de exportar."""
+    antes = exportadas(); ids = sorted(d.parent.name for d in COLECCION.glob('*/datos.js') if (TRABAJOS / d.parent.name / 'obra.json').exists())
+    (COLECCION / 'obras.js').write_text('const OBRAS=' + json.dumps({i: {'nombre': leer(i)['titulo'].replace('_', '') or i, 'v': huella(i) if i == id else antes.get(i, {}).get('v')} for i in ids}, ensure_ascii=False), encoding='utf-8')
+
+
 def proponer(id, n, otra):
     with pymupdf.open(TRABAJOS / id / 'obra.pdf') as doc: return recortes.figuras(doc[n - 1], otra)
 
 
 def texto(id, n):
-    """Renglones de una página para seleccionarlos en pantalla: [x0, y0, x1, y1, [[trozo, cursiva], …]]."""
+    """Renglones de una página para seleccionarlos en pantalla: [x0, y0, x1, y1, [[trozo, cursiva], …], bloque]."""
     with pymupdf.open(TRABAJOS / id / 'obra.pdf') as doc:
-        return [[*r['bbox'], [[s['text'], bool(s['flags'] & 2 or re.search('Ital|Obli', s['font']))] for s in r['spans']]]
-                for b in doc[n - 1].get_text('dict', flags=pymupdf.TEXTFLAGS_TEXT)['blocks'] for r in b['lines'] if any(s['text'].strip() for s in r['spans'])]
+        return [[*r['bbox'], [[s['text'], bool(s['flags'] & 2 or re.search('Ital|Obli', s['font']))] for s in r['spans']], i]
+                for i, b in enumerate(doc[n - 1].get_text('dict', flags=pymupdf.TEXTFLAGS_TEXT)['blocks']) for r in b['lines'] if any(s['text'].strip() for s in r['spans'])]
 
 
 def ficha(id):
@@ -193,19 +208,23 @@ def guardar(id, obra):
 
 def nuevo(nombre, datos):
     """Obra nueva a partir de un PDF o de una copia hecha con copia()."""
-    obra = VACIA
-    if datos[:2] == b'PK':
+    obra, es_copia = VACIA, datos[:2] == b'PK'
+    if es_copia:
         try:
             with zipfile.ZipFile(io.BytesIO(datos)) as z: datos, obra = z.read('obra.pdf'), json.loads(z.read('obra.json'))
         except (zipfile.BadZipFile, KeyError, ValueError): raise ValueError('el ZIP no es una copia de un trabajo') from None
         nombre = re.sub(r'(\.copia)?( ?\(\d+\))?\.zip$', '', nombre) + '.pdf'
     with pymupdf.open(stream=datos, filetype='pdf') as d:
         if not d.is_pdf or d.needs_pass or not len(d): raise ValueError('el archivo no es un PDF legible o tiene contraseña')
+        if not es_copia:
+            try: titulo, cita = portada.portada(d)
+            except Exception: traceback.print_exc(); titulo = cita = ''               # es una ayuda: si falla, el PDF entra igual
+            obra = {**VACIA, 'titulo': titulo, 'cita': cita}
     base = re.sub(r'[^a-z0-9]+', '-', comun.limpio(Path(nombre).stem).lower()).strip('-')[:50] or 'obra'; id = base; i = 2
     while (TRABAJOS / id).exists() or id in ('nuevo', 'trabajos'): id = f'{base}-{i}'; i += 1      # esos dos nombres son rutas
-    try: guardar(id, obra); (TRABAJOS / id / 'obra.pdf').write_bytes(datos); obra is VACIA or analizar(id, obra)     # una copia dañada no debe quedar en la lista
+    try: guardar(id, obra); (TRABAJOS / id / 'obra.pdf').write_bytes(datos); es_copia and analizar(id, obra)     # una copia dañada no debe quedar en la lista
     except Exception: shutil.rmtree(TRABAJOS / id, ignore_errors=True); raise
-    return {'id': id}
+    return {'id': id, 'leido': not es_copia and bool(obra['titulo'] or obra['cita'])}
 
 
 def copia(id):
@@ -227,7 +246,10 @@ def responder(metodo, ruta, a, datos):
             leer(m[1]); obra = json.loads(datos); r = analizar(m[1], obra); guardar(m[1], obra); return r   # si no se puede analizar, no se guarda
         raise FileNotFoundError
     if ruta in ('/', '/textos.js'): return (BASE / ('editor.html' if ruta == '/' else 'textos.js')).read_bytes(), 'text/html' if ruta == '/' else 'text/javascript', {}
-    if ruta == '/api/trabajos': return [{'id': f.parent.name, **{k: v for k, v in leer(f.parent.name).items() if k in ('titulo', 'cita')}} for f in sorted(TRABAJOS.glob('*/obra.json'))]
+    if ruta == '/api/trabajos':
+        hechas = exportadas()
+        return [{'id': i, 'titulo': o['titulo'], 'cita': o['cita'], 'clave': any(c['zonas'] for c in o['claves']), 'al_dia': i in hechas and hechas[i].get('v') == huella(i)}
+                for i, o in ((f.parent.name, leer(f.parent.name)) for f in sorted(TRABAJOS.glob('*/obra.json')))]
     if ruta == '/coleccion.zip':
         with tempfile.TemporaryDirectory() as t: return Path(shutil.make_archive(f'{t}/claves', 'zip', COLECCION)).read_bytes(), 'application/zip', descarga('claves.zip')
     if ruta.startswith('/ver/'):

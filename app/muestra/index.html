@@ -36,7 +36,7 @@ h1{font-size:20px;line-height:1.2;font-weight:650;margin:0}h1 .recta{font-style:
 .bt{height:32px;padding:0 10px;border:0;border-radius:6px;background:var(--mesa2);font-size:14px}.bt:hover{background:#3a423e}.bt:disabled{opacity:.4;cursor:default}
 .bt[aria-pressed=true]{background:var(--menta);color:#10231a;font-weight:600}
 #visores{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 16px 12px}
-@media(min-width:901px){#visores.pagina{flex-direction:row}}
+@media(min-width:901px){#visores.pagina{flex-direction:row}}#visores.fila.fila{flex-direction:row}#visores.columna.columna{flex-direction:column}
 .visor{flex:1;min-height:0;display:flex;flex-direction:column}
 .visor.fija .marco{box-shadow:0 0 0 2px var(--menta)}
 .marco{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:6px;background:#141715;cursor:grab;touch-action:none}
@@ -144,6 +144,8 @@ function ir(p,mover=true){paso=p;especie=null;cargar();$('#cual').value=taxones?
   if(mover){const c=$('#clave'),z=p.zonas[0].getBoundingClientRect(),r=c.getBoundingClientRect();c.scrollTop+=z.top-r.top-r.height*.16}}
 function llegar(p,v){if(p!=paso)ir(p,false);if(!v.figs.length)return avisar(T('La clave no cita figura para {0}.',cursiva(v.taxon)));especie=v;cargar()}
 
+// cómo se reparten las dos figuras; sin elegir, decide la pantalla
+let orden;try{if(window.TEXTOS)orden=localStorage.ordenFiguras}catch{}
 function pintar(){if(!paso)return
   const b=$('#barra');b.replaceChildren()
   for(const [t,fs] of grupos()){const l=el('div','lado');{const h=el('b');h.append(...(especie?cursiva(t):t).split('_').map((x,i)=>i%2?el('i','',x):x));l.append(h)}if(!fs.length)l.append(el('span','',T('sin figuras')))
@@ -155,7 +157,9 @@ function pintar(){if(!paso)return
     v.e.classList.toggle('fija',v.fija);v.bf.textContent=T(v.fija?'Soltar':'Fijar');v.bf.setAttribute('aria-pressed',v.fija)
     v.bl.textContent=T(v.toda?'Ver figura':'Lámina completa');v.ant.hidden=v.sig.hidden=!v.toda;v.ant.disabled=v.p==LAMINAS[0];v.sig.disabled=v.p==LAMINAS.at(-1)
     v.i.alt=rotulo(v.fig,T('Figura {0}',''))+'. '+textoPie(v.fig);v.t.replaceChildren(...(v.toda?[el('b','',T('Lámina, {0}',folio(v.p)))]:[el('b','',rotulo(v.fig,'Fig. ')+'. '),...FIGS[v.fig].pie.map(([x,c])=>c?el('i','',x):x)]))}
-  $("#visores").classList.toggle("pagina",V.some(v=>v.fig&&v.toda))
+  $("#visores").classList.toggle("pagina",V.some(v=>v.fig&&v.toda));$('#visores').classList.toggle('fila',orden=='fila');$('#visores').classList.toggle('columna',orden=='columna')
+  if(window.TEXTOS&&V.every(v=>v.fig)){const lados=getComputedStyle($('#visores')).flexDirection=='row',e=el('button','bt',lados?T('Una sobre otra'):T('Lado a lado'))
+    e.id='orden';e.onclick=()=>{orden=lados?'columna':'fila';try{localStorage.ordenFiguras=orden}catch{}pintar();$('#orden').focus()};n.prepend(e)}
   let q=$('.vacio');if(!V.some(v=>v.fig)){if(!q){q=el('p','vacio',T('Este paso no cita figuras.'));$('#visores').append(q)}}else q?.remove()
   citas.forEach(([e,fs])=>e.classList.toggle('vista',fs.some(enVista)))}
 

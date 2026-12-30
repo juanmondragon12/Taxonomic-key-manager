@@ -10,6 +10,6 @@ authors:
     orcid: https://orcid.org/0009-0006-1179-9294
 version: 1.0.0
 license: AGPL-3.0-only
-repository-code: https://github.com/juanmondragon12/preparador-de-claves
-url: https://juanmondragon12.github.io/preparador-de-claves/
+repository-code: https://github.com/juanmondragon12/Taxonomic-key-manager
+url: https://juanmondragon12.github.io/Taxonomic-key-manager/
 keywords: [identification keys, taxonomy, dichotomous keys, figures]

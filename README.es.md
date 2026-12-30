@@ -8,20 +8,21 @@ Hice el Preparador de claves para responder a esa necesidad. Convierte el PDF de
 
 Es gratis y no hay que instalar nada: funciona en el navegador.
 
-**[Abrir el Preparador de claves](https://juanmondragon12.github.io/preparador-de-claves/)**
+**[Abrir el Preparador de claves](https://juanmondragon12.github.io/Taxonomic-key-manager/)**
 
 ![El editor con los paneles de una lámina](img/editor-es.png)
 
 ## Úsalo, propón y ayúdame a mejorarlo
 
-Pruébalo con tus propias claves y cuéntame cómo te fue. Para cualquier recomendación, solicitud o inconveniente, escribe a mondragonocampos@gmail.com o abre un [reporte en GitHub](https://github.com/juanmondragon12/preparador-de-claves/issues). Si algo falla, dime qué artículo usaste y en qué paso ocurrió. Si programas, también puedes proponer cambios al código.
+Pruébalo con tus propias claves y cuéntame cómo te fue. Para cualquier recomendación, solicitud o inconveniente, escribe a mondragonocampos@gmail.com o abre un [reporte en GitHub](https://github.com/juanmondragon12/Taxonomic-key-manager/issues). Si algo falla, dime qué artículo usaste y en qué paso ocurrió. Si programas, también puedes proponer cambios al código.
 
 ## Cómo se usa
 
-1. Suelta el PDF de un artículo con una clave.
+1. Suelta el PDF de un artículo con una clave. El programa llena el título y la cita con lo que lee en el PDF; revísalos en **Datos**.
 2. En **Clave**, arrastra un rectángulo sobre cada columna de la clave. El programa lee los pasos y deja en **Pendientes** lo que hay que revisar.
 3. En **Figuras**, pulsa **Proponer paneles** o dibújalos sobre la página. Para cambiar el orden de las letras, arrastra las cajas.
 4. Pulsa **Exportar** y luego **Descargar ZIP**. Quien lo reciba lo descomprime y abre `index.html` con doble clic.
+5. Al volver, **Ver clave**, junto a cada trabajo, la abre sin pasar por el editor. Esa página se puede guardar en los favoritos del navegador.
 
 ![La clave exportada](img/clave-es.png)
 

@@ -1,8 +1,8 @@
 /* Corre preparar.py dentro del navegador. Los trabajos viven en IndexedDB; el PDF de cada uno se carga solo cuando se abre. */
-const PY='py/0.29.4/', ARCHIVOS=['preparar/preparar.py','preparar/recortes.py','preparar/rotulos.npz','preparar/textos.js','claves/comun.py','muestra/index.html'];
+const PY='py/0.29.4/', ARCHIVOS=['preparar/preparar.py','preparar/recortes.py','preparar/portada.py','preparar/rotulos.npz','preparar/textos.js','claves/comun.py','muestra/index.html'];
 importScripts(PY+'pyodide.js');
 let py,bd,enUso=null;const cola=[];let ocupado=true;
-const T='/app/preparar/trabajos/';
+const T='/app/preparar/trabajos/',VER='/app/preparar/coleccion/';
 
 const pedido=r=>new Promise((ok,mal)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error)});
 function abrirBase(){const r=indexedDB.open('preparador',1);r.onupgradeneeded=()=>{r.result.createObjectStore('obras');r.result.createObjectStore('pdf')};return pedido(r)}
@@ -28,10 +28,12 @@ async function atender({metodo,url,datos}){
   const ruta=url.split('?')[0],id=/^\/api\/([a-z0-9-]+)/.exec(ruta)?.[1];
   if(metodo==='POST'&&ruta===`/api/${id}/borrar`){
     await escribir((o,p)=>{o.delete(id);p.delete(id)});if(enUso===id)soltarPdf();py.runPython('import shutil');py.globals.get('shutil').rmtree(T+id,true);
+    if(self.caches&&(await claves()).some(([,f])=>f.startsWith(id+'/'))){await traer(f=>f.endsWith('datos.js'));py.globals.get('shutil').rmtree(VER+id,true);py.runPython('P.lista()');await mostrar(id)}
     return{codigo:200,cuerpo:new TextEncoder().encode('{}'),tipo:'application/json',cab:{}};
   }
   if(id&&!['nuevo','trabajos'].includes(id))await traerPdf(id);
   /* si la base falla, la obra vuelve a como estaba: la pantalla dirá que no se guardó */
+  if(metodo==='POST'&&ruta.endsWith('/exportar'))await traer(f=>f.endsWith('datos.js'));if(ruta==='/coleccion.zip')await traer(()=>true);
   const guarda=metodo==='POST'&&ruta===`/api/${id}`&&id!=='nuevo',antes=guarda?leerObra(id):null,r=correr(metodo,url,datos);
   if(r.codigo!==200)return r;
   try{
@@ -42,14 +44,22 @@ async function atender({metodo,url,datos}){
       if(enUso)soltarPdf();enUso=n;
     }
   }catch(e){if(guarda)py.FS.writeFile(T+id+'/obra.json',antes);return fallo(507,e?.name==='QuotaExceededError'?'no queda espacio en el navegador':'el navegador no dejó guardar')}
-  if(ruta.endsWith('/exportar'))await mostrar();
+  if(ruta.endsWith('/exportar'))await mostrar(id);
   return r;
 }
-/* la clave exportada queda en la caché que lee sw.js, para verla en otra pestaña */
-async function mostrar(){
-  if(!self.caches)return;await caches.delete('ver');const c=await caches.open('ver'),base='/app/preparar/coleccion/',tipos={html:'text/html;charset=utf-8',js:'text/javascript;charset=utf-8',png:'image/png',jpg:'image/jpeg'};
-  const recorrer=async d=>{for(const n of py.FS.readdir(d)){if(n[0]==='.')continue;const f=d+n;if(py.FS.isDir(py.FS.stat(f).mode))await recorrer(f+'/');else await c.put(new URL('ver/'+f.slice(base.length),location.href),new Response(py.FS.readFile(f),{headers:{'Content-Type':tipos[n.split('.').pop()]||'application/octet-stream'}}))}};
-  await recorrer(base);
+/* Lo exportado queda en la caché que lee sw.js: se ve en otra pestaña y sigue ahí al volver otro día.
+   Al arrancar solo se trae la lista de obras; el resto, cuando hace falta para rehacerla o para el ZIP. */
+const DIR=new URL('ver/',location.href).href;
+const claves=async()=>(await(await caches.open('ver')).keys()).filter(k=>k.url.startsWith(DIR)).map(k=>[k,decodeURIComponent(k.url.slice(DIR.length))]);
+async function traer(cuales){
+  if(!self.caches)return;const c=await caches.open('ver');
+  for(const[k,f]of await claves())if(cuales(f)&&!py.FS.analyzePath(VER+f).exists){py.FS.mkdirTree((VER+f).replace(/\/[^/]*$/,''));py.FS.writeFile(VER+f,new Uint8Array(await(await c.match(k)).arrayBuffer()))}
+}
+async function mostrar(id){
+  if(!self.caches)return;const c=await caches.open('ver'),tipos={html:'text/html;charset=utf-8',js:'text/javascript;charset=utf-8',png:'image/png',jpg:'image/jpeg'};
+  for(const[k,f]of await claves())if(f.startsWith(id+'/'))await c.delete(k);
+  const poner=async(d,todo)=>{for(const n of py.FS.readdir(VER+d)){if(n[0]==='.')continue;const f=d+n;if(py.FS.isDir(py.FS.stat(VER+f).mode)){if(todo||n===id)await poner(f+'/',true)}else await c.put(DIR+f,new Response(py.FS.readFile(VER+f),{headers:{'Content-Type':tipos[n.split('.').pop()]||'application/octet-stream'}}))}};
+  await poner('',false);
 }
 
 /* una petición a la vez; las miniaturas de página esperan a que no haya otra cosa */
@@ -73,9 +83,10 @@ onmessage=e=>{cola.push(e.data);turno()};
     paso(.6,'lector');await py.loadPackage(new URL(PY+'pymupdf-1.28.2-cp313-abi3-pyemscripten_2025_0_wasm32.whl',location.href).href);
     paso(.85,'arranque');
     await Promise.all(ARCHIVOS.map(async f=>{const r=await fetch(f==='preparar/textos.js'?'textos.js':'app/'+f);if(!r.ok)throw Error(f+' '+r.status);const b=new Uint8Array(await r.arrayBuffer());py.FS.mkdirTree('/app/'+f.replace(/\/[^/]*$/,''));py.FS.writeFile('/app/'+f,b)}));
-    py.FS.mkdirTree(T);py.FS.mkdirTree('/app/preparar/coleccion');
+    py.FS.mkdirTree(T);py.FS.mkdirTree(VER);
     bd=await abrirBase();
     const o=bd.transaction('obras').objectStore('obras'),[ids,obras]=await Promise.all([pedido(o.getAllKeys()),pedido(o.getAll())]);
+    await traer(f=>f==='obras.js');
     ids.forEach((id,i)=>{py.FS.mkdirTree(T+id);py.FS.writeFile(T+id+'/obra.json',obras[i])});
     py.runPython(`
 import sys; sys.path.insert(0, '/app/preparar')
