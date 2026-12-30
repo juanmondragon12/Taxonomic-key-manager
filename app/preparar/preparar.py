@@ -9,7 +9,8 @@ obra.json:
   claves: [{titulo, zonas: [[p, x0, y0, x1, y1]] en orden de lectura, solo_inicios,
             inicios: [{p, x, y, n}]          renglón donde empieza una alternativa del paso n; n null: ahí no empieza ninguna
             cambios: {"3.0": {va: 7 | "Taxón" | {"clave": "título"} | null, figs: [...], aviso,
-                              citas: {"30B": {figs: [...], aviso}}, nuevas: [{caja: [p, x0, y0, x1, y1], figs}], revisada}}}]
+                              citas: {"30B": {figs: [...], aviso}}, nuevas: [{caja: [p, x0, y0, x1, y1], figs}], revisada}},
+            revisados: [1, 2]}]              pasos ya mirados en la etapa Revisar; no cambia lo exportado
   laminas: [{p, num, pie, caja, paneles: [{k, caja, pie}]}]
 Coordenadas en puntos del PDF desde arriba a la izquierda; páginas desde 1; alternativas desde 0."""
 import contextlib, functools, io, json, mimetypes, re, shutil, sys, tempfile, threading, traceback, webbrowser, zipfile, zlib
@@ -159,6 +160,13 @@ def exportar(id):
     return {'url': f'/ver/index.html?{id}', 'carpeta': str(COLECCION), 'errores': len(r['errores'])}
 
 
+def borrar(id):
+    """Quita el trabajo y su clave exportada. En la web lo hace web/motor.js."""
+    leer(id); documento.cache_clear(); (TRABAJOS / id / 'obra.pdf').unlink()      # primero el PDF: si Windows lo tiene en uso, falla sin haber borrado nada
+    shutil.rmtree(TRABAJOS / id); shutil.rmtree(COLECCION / id, ignore_errors=True); lista()
+    return {}
+
+
 def huella(id):
     """Cambia si cambian el trabajo o el visor: dice si lo exportado sigue al día."""
     return zlib.crc32(b''.join(f.read_bytes() for f in (TRABAJOS / id / 'obra.json', BASE.parent / 'muestra/index.html', BASE / 'textos.js')))
@@ -242,13 +250,16 @@ def responder(metodo, ruta, a, datos):
     if metodo == 'POST':
         if ruta == '/api/nuevo': return nuevo(a['nombre'], datos)
         if m := re.fullmatch(r'/api/([a-z0-9-]+)/exportar', ruta): return exportar(m[1])
+        if m := re.fullmatch(r'/api/([a-z0-9-]+)/borrar', ruta): return borrar(m[1])
         if m := re.fullmatch(r'/api/([a-z0-9-]+)', ruta):
             leer(m[1]); obra = json.loads(datos); r = analizar(m[1], obra); guardar(m[1], obra); return r   # si no se puede analizar, no se guarda
         raise FileNotFoundError
     if ruta in ('/', '/textos.js'): return (BASE / ('editor.html' if ruta == '/' else 'textos.js')).read_bytes(), 'text/html' if ruta == '/' else 'text/javascript', {}
+    if m := re.fullmatch(r'/ejemplo/(p1[01]\.jpg)', ruta): return (BASE / 'web/ejemplo' / m[1]).read_bytes(), 'image/jpeg', {}
     if ruta == '/api/trabajos':
         hechas = exportadas()
-        return [{'id': i, 'titulo': o['titulo'], 'cita': o['cita'], 'clave': any(c['zonas'] for c in o['claves']), 'al_dia': i in hechas and hechas[i].get('v') == huella(i)}
+        return [{'id': i, 'titulo': o['titulo'], 'cita': o['cita'], 'clave': any(c['zonas'] for c in o['claves']), 'recortes': sum(len(l.get('paneles', [])) for l in o['laminas']), 'revisados': sum(len(c.get('revisados', [])) for c in o['claves']),
+                 'al_dia': i in hechas and hechas[i].get('v') == huella(i)}
                 for i, o in ((f.parent.name, leer(f.parent.name)) for f in sorted(TRABAJOS.glob('*/obra.json')))]
     if ruta == '/coleccion.zip':
         with tempfile.TemporaryDirectory() as t: return Path(shutil.make_archive(f'{t}/claves', 'zip', COLECCION)).read_bytes(), 'application/zip', descarga('claves.zip')

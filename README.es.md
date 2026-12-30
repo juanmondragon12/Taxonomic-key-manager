@@ -18,11 +18,12 @@ Pruébalo con tus propias claves y cuéntame cómo te fue. Para cualquier recome
 
 ## Cómo se usa
 
-1. Suelta el PDF de un artículo con una clave. El programa llena el título y la cita con lo que lee en el PDF; revísalos en **Datos**.
-2. En **Clave**, arrastra un rectángulo sobre cada columna de la clave. El programa lee los pasos y deja en **Pendientes** lo que hay que revisar.
-3. En **Figuras**, pulsa **Proponer paneles** o dibújalos sobre la página. Para cambiar el orden de las letras, arrastra las cajas.
-4. Pulsa **Exportar** y luego **Descargar ZIP**. Quien lo reciba lo descomprime y abre `index.html` con doble clic.
-5. Al volver, **Ver clave**, junto a cada trabajo, la abre sin pasar por el editor. Esa página se puede guardar en los favoritos del navegador.
+1. Suelta el PDF de un artículo con una clave. Arriba verás cuatro etapas y lo que falta en cada una.
+2. En **Clave**, arrastra un rectángulo sobre cada columna de la clave. El programa lee los pasos y pone en **Por corregir** lo que no entendió.
+3. En **Figuras**, pulsa **Proponer los recortes** o dibújalos sobre la página, y compara cada letra con la impresa. Para cambiar el orden de las letras, arrastra las imágenes.
+4. En **Revisar**, mira cada paso junto a sus figuras y corrige lo que haga falta.
+5. En **Exportar**, revisa el título y la cita, que el programa lee del PDF, y pulsa **Descargar la clave**. Quien lo reciba lo descomprime y abre `index.html` con doble clic.
+6. Al volver, **Ver clave**, junto a cada trabajo, la abre sin pasar por el editor. Esa página se puede guardar en los favoritos del navegador.
 
 ![La clave exportada](img/clave-es.png)
 

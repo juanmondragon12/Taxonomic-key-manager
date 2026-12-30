@@ -18,11 +18,12 @@ Try it with your own keys and tell me how it went. For any recommendation, reque
 
 ## How it works
 
-1. Drop the PDF of a paper with a key. The program fills in the title and citation with what it reads in the PDF; check them in **Details**.
-2. In **Key**, drag a rectangle over each column of the key. The program reads the couplets and lists what needs checking under **To do**.
-3. In **Figures**, press **Propose panels**, or draw them on the page. Drag the boxes to change the order of the letters.
-4. Press **Export**, then **Download ZIP**. Whoever receives it unzips it and opens `index.html` with a double click.
-5. When you come back, **View key**, next to each project, opens it without going through the editor. You can bookmark that page.
+1. Drop the PDF of a paper with a key. The bar at the top shows the four stages and what is missing in each.
+2. In **Key**, drag a rectangle over each column of the key. The program reads the couplets and lists what it could not work out under **To correct**.
+3. In **Figures**, press **Propose panels**, or draw them on the page, and compare each letter with the printed one. Drag the images to change the order of the letters.
+4. In **Check**, look at each couplet next to its figures and correct what needs it.
+5. In **Export**, check the title and citation, which the program reads from the PDF, and press **Download the key**. Whoever receives it unzips it and opens `index.html` with a double click.
+6. When you come back, **View key**, next to each project, opens it without going through the editor. You can bookmark that page.
 
 ![The exported key](img/clave-en.png)
 
