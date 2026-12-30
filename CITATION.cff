@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+type: software
+title: Preparador de claves (Key Preparer)
+abstract: Turns the PDF of an identification key into a page where every couplet shows its figures next to it. Runs entirely in the browser, in Spanish and English.
+authors:
+  - given-names: Juan Sebastián
+    family-names: Mondragón Ocampo
+    email: mondragonocampos@gmail.com
+    orcid: https://orcid.org/0009-0006-1179-9294
+version: 1.0.0
+license: AGPL-3.0-only
+repository-code: https://github.com/juanmondragon12/preparador-de-claves
+url: https://juanmondragon12.github.io/preparador-de-claves/
+keywords: [identification keys, taxonomy, dichotomous keys, figures]

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claves en pantalla partida</title>
+<style>
+:root{--papel:#fff;--mesa:#1d211f;--mesa2:#2a302d;--tinta:#1a1d1b;--gris:#5c6460;--claro:#eef1ef;--tenue:#a9b3ae;--verde:#0b7a4b;--menta:#7fe0b0;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template:auto minmax(0,1fr)/minmax(380px,43fr) 57fr;background:var(--papel);color:var(--tinta);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid #dfe4e1}
+h1{font-size:20px;line-height:1.2;font-weight:650;margin:0}h1 .recta{font-style:normal}h1>span{display:block;font-size:13px;font-weight:400;color:var(--gris)}
+#obra{margin-left:auto}select{flex:0 1 auto;max-width:100%;height:36px;padding:0 8px;border:1px solid #b9c2bd;border-radius:6px;background:var(--papel)}
+#clave{position:relative;contain:paint;overflow-y:auto;padding:8px 24px 0;scroll-behavior:smooth}
+#clave::after{content:"";display:block;height:45vh}
+.hoja{position:relative;max-width:640px;margin:0 auto}
+.hoja img{display:block;width:100%}
+.folio{max-width:640px;margin:10px auto 6px;font-size:13px;color:var(--gris);display:flex;gap:10px;align-items:center}
+.folio::after{content:"";flex:1;border-top:1px solid #dfe4e1}
+.hoja>*{position:absolute}.hoja>img{position:static}
+.zona{cursor:pointer;border-radius:4px}
+.zona:hover{background:#0b7a4b0d}
+.activa{background:#0b7a4b17;mix-blend-mode:multiply}
+.lnk{padding:0;border:0;background:none;border-radius:2px}
+.cita{box-shadow:inset 0 -2px var(--verde)}
+.cita.ojo,.ir.ojo{box-shadow:inset 0 -3px #c2410c}
+.cita:hover,.ir:hover{background:#0b7a4b2e}
+.cita.vista{background:#0b7a4b40;mix-blend-mode:multiply}
+.ir{box-shadow:inset 0 -1px #0b7a4b80}
+#mesa{grid-column:2;grid-row:1/3;background:var(--mesa);color:var(--claro);display:flex;flex-direction:column;--verde:var(--menta)}
+#barra{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 16px;min-height:62px}
+.lado{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.lado b{font-weight:600;margin-right:4px}
+.chip{min-width:38px;height:32px;padding:0 9px;border:1px solid #56605b;border-radius:6px;background:none;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--mesa2)}.chip.vista{background:var(--menta);border-color:var(--menta);color:#10231a;font-weight:600}
+.nav{margin-left:auto;display:flex;gap:4px}
+.bt{height:32px;padding:0 10px;border:0;border-radius:6px;background:var(--mesa2);font-size:14px}.bt:hover{background:#3a423e}.bt:disabled{opacity:.4;cursor:default}
+.bt[aria-pressed=true]{background:var(--menta);color:#10231a;font-weight:600}
+#visores{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 16px 12px}
+@media(min-width:901px){#visores.pagina{flex-direction:row}}
+.visor{flex:1;min-height:0;display:flex;flex-direction:column}
+.visor.fija .marco{box-shadow:0 0 0 2px var(--menta)}
+.marco{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:6px;background:#141715;cursor:grab;touch-action:none}
+.marco:active{cursor:grabbing}
+.marco img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+.marco img.suave{transition:transform .28s ease-out,clip-path .28s ease-out}
+.pie{display:flex;gap:6px;align-items:center;padding:7px 0 0;flex-wrap:wrap}
+.pie p{margin:0 auto 0 0;font-size:14px;flex:1 1 220px}.pie p b{font-weight:600}
+.vacio{margin:auto;max-width:36ch;text-align:center;color:var(--tenue)}
+#aviso{max-width:46ch;position:fixed;right:24px;bottom:64px;padding:10px 14px;border-radius:6px;background:var(--menta);color:#10231a;font-weight:600}
+@media(max-width:900px){body{grid-template:auto minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}#mesa{grid-column:1;grid-row:3}header{padding:8px 16px}#clave{padding-inline:16px}#obra{margin:0}select{flex:1 1 0}h1{width:100%}#barra{padding-block:8px;min-height:0}}
+@media(max-width:600px){#visores{flex-direction:row}.pie p{max-height:4.4em;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){#clave{scroll-behavior:auto}.marco img.suave{transition:none}}
+</style></head><body>
+<header><h1><i id="genero"></i><span id="ref"></span></h1><select id="obra" aria-label="Obra"></select><select id="cual"></select></header>
+<main id="clave" tabindex="-1"></main>
+<section id="mesa" aria-label="Figuras del paso"><div id="barra"></div><div id="visores"></div></section>
+<div id="aviso" role="status" hidden></div>
+<script src="obras.js"></script>
+<script>
+const CUAL=OBRAS[location.search.slice(1)]?location.search.slice(1):'vazdemello2026'
+document.write(`<script src="${CUAL}/datos.js"><\/script>`)
+</script>
+<script>{
+// Sin textos.js (Gabinete) queda en español; las claves que exporta el Preparador lo traen, con su botón de idioma
+const T=window.TEXTOS?.T??((s,...v)=>s.replace(/\{(\d)\}/g,(_,i)=>v[i]))
+const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const LAMINAS=OBRA.laminas??Array.from({length:OBRA.ultima-OBRA.primera+1},(_,i)=>OBRA.primera+i),TAM=p=>OBRA.tam?.[p]??[OBRA.ancho,OBRA.alto],folio=n=>T('p. {0}',parseInt(n)-OBRA.folio),rotulo=(f,pre)=>/^[A-Z][a-z]/.test(f)?f:pre+f,textoPie=f=>FIGS[f].pie.map(x=>x[0]).join('')
+// Solo el nombre va en cursiva: el autor, «n. sp.», «complex» y las categorías superiores quedan rectas
+const cursiva=t=>/^(Incertae|Grupo|Subg|Clave|G\. [A-Z])|^[A-Z]\w+(idae|inae|ini|ina)\b(?! [a-z]{3})/.test(t)?t:t.replace(/^(?=\S)(?:[A-Z][a-zë]*\.?)?(?: ?\([A-Z][a-z]*\.?\))?(?: ?(?!(?:species|group|complex|grupo|lineage|part|and|var|ssp|subsp|sp|ss|et|de|y)(?![a-z]))[a-zëæ-]{2,}(?![.\w]))*/,m=>m?`_${m}_`:m).replace(/(?<=\(s\.l\.\) )[a-z]+/,'_$&_').replace(/(?<= and )[A-Z][a-z]+(?= [A-Z])/,'_$&_').replace(/(?<= (?:y|\+) )[A-Z][a-z]*\.? [a-z]{3,}/g,'_$&_')
+const LADOS=['Primera alternativa','Segunda alternativa','Tercera alternativa','Cuarta alternativa','Quinta alternativa','Sexta alternativa'].map(x=>T(x))
+{const t=OBRA.titulo.split('_');$('#genero').replaceChildren(...(t.length>1||OBRA.laminas?t.map((x,i)=>i%2?x:el('span','recta',x)):t))} $('#ref').textContent=OBRA.cita
+for(const o in OBRAS)$('#obra').add(new Option(OBRAS[o].nombre,o,false,o==CUAL))
+$('#obra').hidden=parent!==self // dentro de la app, la obra la elige la app
+$('#obra').onchange=e=>location.search=e.target.value
+const pasos=[]; CLAVES.forEach((c,k)=>c.pasos.forEach(p=>pasos.push(Object.assign(p,{k}))))
+const buscar=(k,n)=>pasos.find(p=>p.k==k&&p.n==n)
+let paso, especie=null, antes
+
+// Página real de la clave, con zonas que responden encima
+const hojas={}
+for(const n in PAGINAS){const [x0,y0,x1,y1]=PAGINAS[n], f=el('div','folio',folio(n)), h=el('div','hoja'), i=el('img')
+  i.src=`${CUAL}/pag/${n}.png`;i.alt=T('Clave, {0}',folio(n));h.style.aspectRatio=(x1-x0)+'/'+(y1-y0);h.append(i);if(antes!=parseInt(n))$('#clave').append(f);antes=parseInt(n);$('#clave').append(h)
+  hojas[n]={h,pon(e,[a,b,c,d],m=0){Object.assign(e.style,{left:(a-m-x0)/(x1-x0)*100+'%',top:(b-m-y0)/(y1-y0)*100+'%',width:(c-a+2*m)/(x1-x0)*100+'%',height:(d-b+2*m)/(y1-y0)*100+'%'});h.append(e);return e}}}
+const citas=[]
+for(const p of pasos){p.zonas=[]
+  p.alt.forEach((a,l)=>{for(const [n,...c] of a.cajas){const z=el('div','zona');z.onclick=()=>ir(p);p.zonas.push(hojas[n].pon(z,c,2))}})
+  p.alt.forEach((a,l)=>{
+    for(const q of a.citas)q.cajas.forEach(([n,...c],i)=>{const b=el('button','lnk cita');b.ariaLabel=T('Ver figura {0}',q.figs.join(', '));if(i)b.tabIndex=-1
+      b.onclick=()=>{if(p!=paso||especie)ir(p,false);ver(q.aviso?q.figs[0]:q.figs.find(f=>!enVista(f))??q.figs[0],l);if(q.aviso)avisar(q.aviso,9000)};if(q.aviso)b.classList.add('ojo');hojas[n].pon(b,c,1.5);citas.push([b,q.figs])})
+    if(a.va)a.va.cajas.forEach(([n,...c],i)=>{const v=a.va,b=el('button','lnk ir');if(i)b.tabIndex=-1
+      b.ariaLabel=v.paso?T('Ir al paso {0}',v.paso):v.clave!=null?T('Ir a la clave: {0}',CLAVES[v.clave].titulo):v.grupo?T('Ir a la clave del grupo {0}',v.grupo):T('Ver {0}',v.taxon)
+      b.onclick=()=>{v.paso?ir(buscar(p.k,v.paso)):v.clave!=null?ir(buscar(v.clave,1)):v.grupo?ir(pasos.find(x=>CLAVES[x.k].grupo==v.grupo)):llegar(p,v);if(v.aviso)avisar(v.aviso,9000)};if(v.aviso)b.classList.add('ojo')
+      hojas[n].pon(b,c,1.5)})})}
+// Con varias claves, el menú salta entre ellas; con una sola, salta a cada taxón
+const taxones=CLAVES.length>1?null:pasos.flatMap(p=>p.alt.filter(a=>a.va?.taxon).map(a=>[a.va.taxon,p,a.va])).sort((a,b)=>a[0].localeCompare(b[0],'es'))
+$('#cual').ariaLabel=T(taxones?'Ir a un taxón':'Ir a una clave')
+if(taxones){$('#cual').add(new Option(T('Ir a un taxón'),''));taxones.forEach(([t,p],i)=>$('#cual').add(new Option(T('{0}, paso {1}',t,p.n),i)))
+  $('#cual').onchange=e=>{const t=taxones[e.target.value];if(t){ir(t[1]);llegar(t[1],t[2])}}}
+else{CLAVES.forEach((c,k)=>$('#cual').add(new Option(c.menu??(c.grupo?T('Grupo {0}',c.grupo):T('Grupos de especies')),k)))
+  $('#cual').onchange=e=>ir(buscar(+e.target.value,1))}
+
+// Visores: una lámina con encuadre; la figura y la página completa son dos encuadres de la misma imagen
+class Visor{
+  constructor(){this.fig=null;this.fija=false
+    this.e=el('div','visor');this.m=el('div','marco');this.i=el('img');this.i.alt='';this.i.draggable=false;this.i.onload=this.i.onerror=()=>this.i.style.visibility='';this.m.append(this.i)
+    const pie=el('div','pie');this.t=el('p');const bt=(x,f)=>{const b=el('button','bt',x);b.onclick=f;pie.append(b);return b};pie.append(this.t)
+    this.ant=bt(T('Anterior'),()=>this.hoja(LAMINAS[LAMINAS.indexOf(this.p)-1]));this.sig=bt(T('Siguiente'),()=>this.hoja(LAMINAS[LAMINAS.indexOf(this.p)+1]))
+    this.bl=bt(T('Lámina completa'),()=>this.toda?this.figura(this.fig):this.hoja(this.p))
+    this.bf=bt(T('Fijar'),()=>{this.fija=!this.fija;pintar()})
+    this.e.append(this.m,pie);$('#visores').append(this.e)
+    this.m.onwheel=e=>{e.preventDefault();const r=this.m.getBoundingClientRect();this.zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)}
+    const d=new Map();this.m.onpointerdown=e=>{d.set(e.pointerId,[e.clientX,e.clientY]);this.m.setPointerCapture(e.pointerId)}
+    this.m.onpointermove=e=>{const o=d.get(e.pointerId);if(!o)return;const otro=[...d].find(([i])=>i!=e.pointerId)?.[1],r=this.m.getBoundingClientRect(),n=[e.clientX,e.clientY];d.set(e.pointerId,n)
+      if(otro)this.zoom(Math.hypot(n[0]-otro[0],n[1]-otro[1])/Math.max(1,Math.hypot(o[0]-otro[0],o[1]-otro[1])),(n[0]+otro[0])/2-r.left,(n[1]+otro[1])/2-r.top)
+      else{this.x+=n[0]-o[0];this.y+=n[1]-o[1];this.aplicar()}}
+    this.m.onpointerup=this.m.onpointercancel=e=>d.delete(e.pointerId)
+    this.m.ondblclick=()=>this.encuadrar(true)
+    this.ro=new ResizeObserver(()=>this.encuadrar());this.ro.observe(this.m)}
+  lamina(p){if(p!=this.p){this.p=p;this.i.style.visibility='hidden';this.i.src=`${CUAL}/pag/${p}.jpg`;[this.an,this.al]=TAM(p);this.i.style.width=this.an+'px';return false}return true}
+  figura(f){this.fig=f;this.toda=false;const s=this.lamina(FIGS[f].p);this.c=FIGS[f].caja;this.encuadrar(s);pintar()}
+  hoja(p){if(!LAMINAS.includes(p))return;this.toda=true;const s=this.lamina(p);this.c=[0,0,this.an,this.al]
+    if(FIGS[this.fig].p!=p)this.fig=Object.keys(FIGS).find(f=>FIGS[f].p==p);this.encuadrar(s);pintar()}
+  encuadrar(suave){if(!this.c)return;const w=this.m.clientWidth,h=this.m.clientHeight,[a,b,c,d]=this.c;if(!w||!h)return
+    this.s=this.min=Math.min(w/(c-a),h/(d-b));this.x=(w-(c-a)*this.s)/2-a*this.s;this.y=(h-(d-b)*this.s)/2-b*this.s;this.aplicar(suave)}
+  zoom(k,x,y){const s=Math.min(Math.max(this.s*k,this.min),this.min*8);k=s/this.s;this.x=x-(x-this.x)*k;this.y=y-(y-this.y)*k;this.s=s;this.aplicar()}
+  aplicar(suave){const [a,b,c,d]=this.c,w=this.m.clientWidth,h=this.m.clientHeight,lim=(v,p,q,t)=>{const lo=t-q*this.s,hi=-p*this.s;return lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v))}
+    this.x=lim(this.x,a,c,w);this.y=lim(this.y,b,d,h)
+    this.i.classList.toggle('suave',!!suave);this.i.style.transform=`translate(${this.x}px,${this.y}px) scale(${this.s})`
+    this.i.style.clipPath=`inset(${b}px ${this.an-c}px ${this.al-d}px ${a}px)`}
+}
+const V=[new Visor,new Visor], enVista=f=>V.some(v=>v.fig==f)
+let reloj;const avisar=(t,ms=3500)=>{const a=$('#aviso');a.replaceChildren(...t.split('_').map((x,i)=>i%2?el('i','',x):x));a.hidden=false;clearTimeout(reloj);reloj=setTimeout(()=>a.hidden=true,ms)}
+
+function ver(f,lado){f=String(f);const ya=V.find(v=>v.fig==f);if(ya){if(!ya.fija)ya.figura(f);else pintar();return}
+  lado%=2;let v=V[lado].fija?V[1-lado]:V[lado]
+  if(v.fija)return avisar(T('Hay dos figuras fijadas. Suelta una para ver otra.'))
+  v.figura(f)}
+function grupos(){return especie?[[especie.taxon,especie.figs]]:paso.alt.map((a,l)=>[LADOS[l],[...new Set(a.citas.flatMap(c=>c.figs))]])}
+function cargar(){V.forEach(v=>{if(!v.fija)v.fig=null})
+  const g=grupos();(especie?[[especie.figs[0]],[especie.figs[1]]]:g.map(x=>x[1]).slice(0,2)).forEach((fs,l)=>{const f=fs.find(f=>f&&!V.some(v=>v.fig==f)),v=V[l].fija?V[1-l]:V[l];if(f&&!v.fija&&!v.fig)v.figura(f)})
+  pintar()}
+function ir(p,mover=true){paso=p;especie=null;cargar();$('#cual').value=taxones?'':p.k
+  pasos.forEach(q=>q.zonas.forEach(z=>z.classList.toggle('activa',q==p)))
+  if(mover){const c=$('#clave'),z=p.zonas[0].getBoundingClientRect(),r=c.getBoundingClientRect();c.scrollTop+=z.top-r.top-r.height*.16}}
+function llegar(p,v){if(p!=paso)ir(p,false);if(!v.figs.length)return avisar(T('La clave no cita figura para {0}.',cursiva(v.taxon)));especie=v;cargar()}
+
+function pintar(){if(!paso)return
+  const b=$('#barra');b.replaceChildren()
+  for(const [t,fs] of grupos()){const l=el('div','lado');{const h=el('b');h.append(...(especie?cursiva(t):t).split('_').map((x,i)=>i%2?el('i','',x):x));l.append(h)}if(!fs.length)l.append(el('span','',T('sin figuras')))
+    const lado=b.children.length;fs.forEach(f=>{const c=el('button','chip'+(enVista(f)?' vista':''),f);c.ariaLabel=rotulo(f,T('Figura {0}',''));c.title=textoPie(f);c.onclick=()=>ver(f,especie?fs.indexOf(f)%2:lado);l.append(c)});b.append(l)}
+  const i=pasos.indexOf(paso),n=el('div','nav'),bt=(x,q)=>{const e=el('button','bt',x);e.disabled=!q;e.onclick=()=>ir(q);n.append(e)}
+  if(especie)bt(T('Volver al paso {0}',paso.n),paso);else {const g=CLAVES[paso.k].grupo,ant=paso.de?buscar(paso.k,paso.de):pasos.find(p=>p.alt.some(a=>a.va?.clave==paso.k||g&&a.va?.grupo==g));bt(paso.de?T('Volver al {0}',paso.de):T(ant?(g?'Volver a grupos':'Volver a la clave anterior'):'Volver'),ant)}
+  b.append(n)
+  for(const v of V){v.e.hidden=!v.fig;v.e.style.display=v.fig?'':'none';if(!v.fig)continue
+    v.e.classList.toggle('fija',v.fija);v.bf.textContent=T(v.fija?'Soltar':'Fijar');v.bf.setAttribute('aria-pressed',v.fija)
+    v.bl.textContent=T(v.toda?'Ver figura':'Lámina completa');v.ant.hidden=v.sig.hidden=!v.toda;v.ant.disabled=v.p==LAMINAS[0];v.sig.disabled=v.p==LAMINAS.at(-1)
+    v.i.alt=rotulo(v.fig,T('Figura {0}',''))+'. '+textoPie(v.fig);v.t.replaceChildren(...(v.toda?[el('b','',T('Lámina, {0}',folio(v.p)))]:[el('b','',rotulo(v.fig,'Fig. ')+'. '),...FIGS[v.fig].pie.map(([x,c])=>c?el('i','',x):x)]))}
+  $("#visores").classList.toggle("pagina",V.some(v=>v.fig&&v.toda))
+  let q=$('.vacio');if(!V.some(v=>v.fig)){if(!q){q=el('p','vacio',T('Este paso no cita figuras.'));$('#visores').append(q)}}else q?.remove()
+  citas.forEach(([e,fs])=>e.classList.toggle('vista',fs.some(enVista)))}
+
+onkeydown=e=>{if(e.target.tagName=='SELECT'||e.ctrlKey||e.altKey)return;const i=pasos.indexOf(paso),d={ArrowDown:1,ArrowUp:-1}[e.key];if(d&&pasos[i+d]){e.preventDefault();ir(pasos[i+d])}}
+onload=()=>ir(paso)
+if(window.TEXTOS){document.title=T('Claves en pantalla partida');$('#obra').ariaLabel=T('Obra');$('#mesa').ariaLabel=T('Figuras del paso')
+  const b=TEXTOS.botones(()=>{location.hash=`${paso.k}.${paso.n}`;location.reload()});b.style.marginLeft='auto';$('header').append(b)}
+{const m=/^#(\d+)\.(\d+)$/.exec(location.hash);ir(m&&buscar(+m[1],+m[2])||buscar(0,OBRA.inicio))}
+}</script></body></html>
