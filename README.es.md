@@ -37,7 +37,7 @@ Tus PDF no salen de tu computador. Los trabajos se guardan en el navegador, que 
 - El recorte automático acertó el 75 % de los paneles en 34 obras que no se usaron para ajustarlo. Revisa cada lámina.
 - Se hizo con claves de escarabajos (Scarabaeoidea). Debería leer otras claves dicotómicas, pero no se han probado.
 - Necesita un computador con ratón y un navegador reciente. La primera visita baja unos 45 MB; después funciona también sin internet.
-- Está probado en Windows con Edge. Falta probarlo en Mac, Linux, Safari y Firefox; si lo usas ahí, cuéntame.
+- Está probado en Windows con Edge y en Mac. Si lo usas en Linux o con otro navegador, cuéntame cómo te fue.
 
 ## Derechos sobre las figuras
 

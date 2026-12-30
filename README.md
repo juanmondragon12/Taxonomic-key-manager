@@ -37,7 +37,7 @@ Your PDFs never leave your computer. Projects are stored in your browser, which 
 - Automatic cropping got 75% of the panels right in 34 works that were not used to tune it. Check every plate.
 - It was made with keys to beetles (Scarabaeoidea). It should read other dichotomous keys, but they have not been tested.
 - It needs a computer with a mouse and a recent browser. The first visit downloads about 45 MB; after that it also works offline.
-- It has been tested on Windows with Edge. Mac, Linux, Safari and Firefox are still untested; if you use it there, let me know.
+- It has been tested on Windows with Edge, and on Mac. If you use it on Linux or with another browser, let me know how it went.
 
 ## Rights over the figures
 
