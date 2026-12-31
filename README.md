@@ -4,7 +4,7 @@
 
 [**Open the program**](https://juanmondragon12.github.io/Taxonomic-key-manager/) · [Try a finished key](https://juanmondragon12.github.io/Taxonomic-key-manager/demo/) · [Watch the video (under 2 minutes)](https://juanmondragon12.github.io/Taxonomic-key-manager/video/tutorial-en.mp4) · [Léelo en español](README.es.md)
 
-[![A key in use: choose a lead and the figures of the next couplet appear next to it](img/key-en.gif)](https://juanmondragon12.github.io/Taxonomic-key-manager/demo/)
+[![The start page: choose a lead and the figures of the next couplet appear](img/key-en.gif)](https://juanmondragon12.github.io/Taxonomic-key-manager/demo/)
 
 It is free, it runs in your browser and there is nothing to install. Your PDFs never leave your computer.
 
@@ -59,4 +59,4 @@ Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org
 
 [AGPL-3.0](LICENSE): you may use, copy and modify it. If you share a modified version, or offer it as a web page, you must share its code under the same licence. The keys you prepare are not covered by this licence.
 
-The finished key, the screenshots and the video use pages and cropped figures from Rossini, Vaz-de-Mello & Zunino (2018), [*European Journal of Taxonomy* 432](https://doi.org/10.5852/ejt.2018.432), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Music in the video: "Spring In My Step"; it is not covered by the licence of the program.
+The finished key, the screenshots and the video use pages and cropped figures (some with the background removed) from Rossini, Vaz-de-Mello & Zunino (2018), [*European Journal of Taxonomy* 432](https://doi.org/10.5852/ejt.2018.432), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Music in the video: "Spring In My Step"; it is not covered by the licence of the program.

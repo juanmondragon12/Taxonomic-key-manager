@@ -242,6 +242,14 @@ def copia(id):
     return b.getvalue()
 
 
+def miniatura(id):
+    """Figura para la tarjeta del trabajo: el recorte más grande (los apaisados suelen ser mapas: van de últimos) o, si no hay, la primera página."""
+    cajas = [(l['p'], pymupdf.Rect(q['caja'])) for l in leer(id)['laminas'] for q in l.get('paneles', [])]
+    with pymupdf.open(TRABAJOS / id / 'obra.pdf') as doc:
+        n, caja = max(cajas, key=lambda x: (x[1].width < 1.3 * x[1].height, x[1].get_area()), default=(1, doc[0].rect)); z = 400 / max(1, caja.width, caja.height)
+        return doc[n - 1].get_pixmap(matrix=pymupdf.Matrix(z, z), clip=caja).tobytes('jpg')
+
+
 def descarga(nombre): return {'Content-Disposition': f'attachment; filename="{nombre}"'}
 
 
@@ -255,7 +263,7 @@ def responder(metodo, ruta, a, datos):
             leer(m[1]); obra = json.loads(datos); r = analizar(m[1], obra); guardar(m[1], obra); return r   # si no se puede analizar, no se guarda
         raise FileNotFoundError
     if ruta in ('/', '/textos.js'): return (BASE / ('editor.html' if ruta == '/' else 'textos.js')).read_bytes(), 'text/html' if ruta == '/' else 'text/javascript', {}
-    if m := re.fullmatch(r'/ejemplo/(p1[01]\.jpg)', ruta): return (BASE / 'web/ejemplo' / m[1]).read_bytes(), 'image/jpeg', {}
+    if m := re.fullmatch(r'/ejemplo/([\w-]+\.(jpg|webp))', ruta): return (BASE / 'web/ejemplo' / m[1]).read_bytes(), f'image/{m[2].replace("jpg", "jpeg")}', {}
     if ruta == '/api/trabajos':
         hechas = exportadas()
         return [{'id': i, 'titulo': o['titulo'], 'cita': o['cita'], 'clave': any(c['zonas'] for c in o['claves']), 'recortes': sum(len(l.get('paneles', [])) for l in o['laminas']), 'revisados': sum(len(c.get('revisados', [])) for c in o['claves']),
@@ -272,6 +280,7 @@ def responder(metodo, ruta, a, datos):
     if m := re.fullmatch(r'/api/([a-z0-9-]+)/copia', ruta): return copia(m[1]), 'application/zip', descarga(f'{m[1]}.copia.zip')
     if m := re.fullmatch(r'/api/([a-z0-9-]+)/pagina/(\d+)', ruta):
         with pymupdf.open(TRABAJOS / m[1] / 'obra.pdf') as doc: return doc[int(m[2]) - 1].get_pixmap(dpi=min(250, int(a.get('dpi', 150)))).tobytes('jpg'), 'image/jpeg', {}
+    if m := re.fullmatch(r'/api/([a-z0-9-]+)/miniatura', ruta): return miniatura(m[1]), 'image/jpeg', {}
     if m := re.fullmatch(r'/api/([a-z0-9-]+)/texto/(\d+)', ruta): return texto(m[1], int(m[2]))
     if m := re.fullmatch(r'/api/([a-z0-9-]+)/proponer/(\d+)', ruta): return proponer(m[1], int(m[2]), max(0, int(a.get('otra', 0))))
     raise FileNotFoundError
