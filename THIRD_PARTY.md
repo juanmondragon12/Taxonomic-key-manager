@@ -1,4 +1,4 @@
-# Libraries included in `py/`
+# Libraries included in `docs/py/`
 
 They are distributed unmodified. Each `.whl` file is a ZIP that contains its own licence texts.
 

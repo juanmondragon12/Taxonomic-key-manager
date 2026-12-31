@@ -1,0 +1,35 @@
+name: Something failed · Algo falló
+description: The program did not read, crop or export a key well · No leyó, recortó o exportó bien una clave
+body:
+  - type: input
+    id: paper
+    attributes:
+      label: Paper · Artículo
+      description: Citation or DOI, and the pages of the key. Please do not attach the PDF unless it is open access. · Cita o DOI, y las páginas de la clave. No adjuntes el PDF si no es de acceso abierto.
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage · Etapa
+      options:
+        - Opening the program or the PDF · Al abrir el programa o el PDF
+        - Key · Clave
+        - Figures · Figuras
+        - Check · Revisar
+        - Export · Exportar
+        - Using a finished key · Al usar una clave terminada
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? · ¿Qué pasó y qué esperabas?
+      description: A screenshot helps. · Una captura de pantalla ayuda.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system · Navegador y sistema
+      placeholder: Firefox, Linux

@@ -1,0 +1,10 @@
+name: Idea or result · Idea o resultado
+description: Suggest something, or tell me how it went with your key · Propón algo o cuéntame cómo te fue con tu clave
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Tell me · Cuéntame
+      description: If you tried a key, say which group of organisms and which paper. · Si probaste una clave, di qué grupo de organismos y qué artículo.
+    validations:
+      required: true
