@@ -117,7 +117,7 @@ const llega=(p,v)=>!v?null:v.paso?buscar(p.k,v.paso):v.clave!=null?buscar(v.clav
 const destino=(p,a)=>cabeza(llega(p,a.va))??null
 const memo=new Map;function quedan(p){if(memo.has(p))return memo.get(p);const s=new Set;memo.set(p,s);for(const a of opciones(p)){if(a.va?.taxon)s.add(a.va.taxon);const d=destino(p,a);if(d)quedan(d).forEach(x=>s.add(x))}return s}
 const padre=new Map;for(const p of pasos)if(cabeza(p)==p)opciones(p).forEach((a,l)=>{const d=destino(p,a);if(d&&d!=p&&(!padre.has(d)||d.k==p.k&&d.de==p.n))padre.set(d,{p,l})})
-function camino(p){const r=[];while(padre.has(p)&&!r.some(x=>x.p==p)){const x=padre.get(p);r.unshift(x);p=x.p}return r}
+function camino(p){const r=[],vistos=new Set([p]);let x;while((x=padre.get(p))&&!vistos.has(x.p)){r.unshift(x);vistos.add(p=x.p)}return r}
 const figs=a=>[...new Set(a.citas.flatMap(c=>c.figs))].map(String)
 let paso, ruta=[], final=null, modo=guardado('claveModo','pagina'), antes
 
