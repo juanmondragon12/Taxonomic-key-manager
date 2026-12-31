@@ -74,6 +74,7 @@ const EN={
 'En el PDF: el texto en una página y las figuras en otra':'In the PDF: the text on one page and the figures on another',
 'El resultado: cada alternativa con su figura':'The result: each lead with its figure',
 'Ejemplo:':'Example:',
+'▶ Ver cómo funciona (video, menos de 2 minutos)':'▶ See how it works (video, under 2 minutes)','Míralo antes de empezar':'Watch it before you start','De un PDF a la clave lista para usar, en menos de dos minutos.':'From a PDF to a key ready to use, in under two minutes.','Video tutorial del Preparador de claves':'Key Preparer video tutorial',
 'La clave está sin marcar':'The key has not been marked',
 'Sin recortes':'No panels',
 'Exportada':'Exported',

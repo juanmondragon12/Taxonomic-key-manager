@@ -10,6 +10,10 @@ Es gratis y no hay que instalar nada: funciona en el navegador.
 
 **[Abrir el Preparador de claves](https://juanmondragon12.github.io/Taxonomic-key-manager/)**
 
+Mira cómo funciona en menos de dos minutos (haz clic en la imagen):
+
+[![Video tutorial del Preparador de claves](video/tutorial-es.jpg)](https://juanmondragon12.github.io/Taxonomic-key-manager/video/tutorial-es.mp4)
+
 ![El editor con los paneles de una lámina](img/editor-es.png)
 
 ## Úsalo, propón y ayúdame a mejorarlo
@@ -51,7 +55,7 @@ Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org
 
 [AGPL-3.0](LICENSE): puedes usarlo, copiarlo y modificarlo. Si compartes una versión modificada, o la ofreces como página web, debes compartir su código con la misma licencia. Las claves que prepares no quedan bajo esta licencia. Bibliotecas incluidas: [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Capturas: Rossini, Vaz-de-Mello y Zunino (2018), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Capturas y video: Rossini, Vaz-de-Mello y Zunino (2018), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Música del video: «Spring In My Step»; no queda bajo la licencia del programa.
 
 ## Tener tu propia copia
 

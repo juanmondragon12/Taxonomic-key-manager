@@ -10,6 +10,10 @@ It is free and there is nothing to install: it runs in your browser.
 
 **[Open Key Preparer](https://juanmondragon12.github.io/Taxonomic-key-manager/)**
 
+See how it works in under two minutes (click the image):
+
+[![Key Preparer video tutorial](video/tutorial-en.jpg)](https://juanmondragon12.github.io/Taxonomic-key-manager/video/tutorial-en.mp4)
+
 ![The editor with the panels of a plate](img/editor-en.png)
 
 ## Use it, suggest, and help me improve it
@@ -51,7 +55,7 @@ Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org
 
 [AGPL-3.0](LICENSE): you may use, copy and modify it. If you share a modified version, or offer it as a web page, you must share its code under the same licence. The keys you prepare are not covered by this licence. Libraries included: [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Screenshots: Rossini, Vaz-de-Mello & Zunino (2018), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Screenshots and video: Rossini, Vaz-de-Mello & Zunino (2018), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Music in the video: "Spring In My Step"; it is not covered by the licence of the program.
 
 ## Running your own copy
 

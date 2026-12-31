@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cu
 .cuatro{padding-top:48px}.cuatro h2{font-size:22px;margin-bottom:14px}.cuatro ol{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.cuatro h3{margin:10px 0 2px}.cuatro p{color:var(--suave)}.foto{aspect-ratio:4/3;background:#fff;border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;container-type:size}.foto .rec{width:min(94cqw,94cqh*var(--q))}
 .vuelve{padding-top:32px}.vuelve>header{display:grid;grid-template-columns:1fr minmax(0,420px);gap:24px;align-items:center;margin-bottom:22px}.vuelve h1{font-size:28px}.vuelve #soltar{padding:14px 18px}.vuelve #soltar strong{font-size:17px}
 .obra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--linea)}.obra p{color:var(--suave)}.vuelve>.nota{padding-top:14px;border-top:1px solid var(--linea)}
+#tutorial{padding-top:48px}#tutorial h2{font-size:22px}#tutorial p{color:var(--suave);margin:2px 0 14px}#tutorial video{display:block;width:100%;max-width:960px;height:auto;border:1px solid var(--linea);border-radius:var(--r);background:#fff}
 #pie{margin-top:48px;padding-block:18px 36px;color:var(--suave);font-size:14px;display:grid;gap:4px}
 
 /* trabajo: cada etapa reparte la pantalla a su manera */
@@ -95,6 +96,7 @@ dialog{border:0;border-radius:var(--r);padding:20px;background:var(--hoja);color
 </header>
 <main id="inicio" hidden>
 <div id="arriba"></div>
+<section id="tutorial" hidden><h2 data-t>Míralo antes de empezar</h2><p data-t>De un PDF a la clave lista para usar, en menos de dos minutos.</p><video id="video" controls playsinline preload="none" width="1920" height="1080" aria-label="Video tutorial del Preparador de claves"></video></section>
 <section class="cuatro"><h2 data-t>Cuatro etapas</h2><ol id="cuatro"></ol></section>
 <footer id="pie">
 <p data-t>Las figuras y el texto de cada clave son de sus autores. Antes de publicar una clave exportada, revisa la licencia del artículo y cítalo.</p>
@@ -205,7 +207,7 @@ function portada(trabajos){
   const hay=trabajos?trabajos.length:leerLocal('trabajos')==='1';if(trabajos)guardarLocal('trabajos',hay?'1':'');
   $('soltar-t').textContent=hay?T('Añadir otro PDF'):T('Suelta aquí el PDF');
   $('arriba').replaceChildren(hay?h('section',{class:'vuelve'},h('header',{},h('h1',{},T('Mis trabajos')),SOLTAR),baja()||'',(trabajos||[]).map(filaTrabajo),WEB&&h('p',{class:'nota'},T('Los trabajos se guardan en este navegador, que puede borrarlos (Safari lo hace tras varios días sin uso). Guarda una copia al terminar cada sesión.'))):
-    h('section',{class:'porta'},h('div',{},h('h1',{},T('Convierte la clave de un PDF en una página con las figuras al lado')),h('p',{class:'entra'},T('Para taxónomos que identifican con artículos. Señalas dónde está la clave, revisas los recortes y descargas una página que abre en cualquier computador.')),SOLTAR,baja()||'',
+    h('section',{class:'porta'},h('div',{},h('h1',{},T('Convierte la clave de un PDF en una página con las figuras al lado')),h('p',{class:'entra'},T('Para taxónomos que identifican con artículos. Señalas dónde está la clave, revisas los recortes y descargas una página que abre en cualquier computador.')),WEB&&h('p',{},enl(T('▶ Ver cómo funciona (video, menos de 2 minutos)'),()=>{$('tutorial').scrollIntoView();$('video').play().catch(()=>{})})),SOLTAR,baja()||'',
       h('p',{class:'nota'},WEB&&T('Tus PDF no salen de tu computador: todo ocurre dentro de este navegador.')+' ',T('El PDF tiene que traer texto que se pueda seleccionar; a un escaneado hay que pasarle OCR (reconocimiento de texto) antes.'))),
       h('div',{class:'antes'},h('figure',{},h('div',{class:'pdf2'},EJ(10,[48,440,545,770],{alt:T('La clave en una página del PDF')}),EJ(11,[60,118,535,662],{alt:T('Las figuras en otra página')})),h('figcaption',{},T('En el PDF: el texto en una página y las figuras en otra'))),
         h('figure',{},h('div',{class:'res2'},h('div',{},EJ(11,[95,128,196,273.5]),EJ(10,[66,447,529,545])),h('div',{},EJ(11,[206.5,130,283,271.5]),EJ(10,[66,545,529,636]))),h('figcaption',{},T('El resultado: cada alternativa con su figura'))))));
@@ -265,7 +267,7 @@ async function abrir(cual,etapa){
   try{
     const r=await api('/api/'+cual);
     soltarImagenes();id=cual;F=r;obra=r.obra;an=null;ver=guardada=0;hist=[];fallo='';marca='';ci=0;sel=null;tipo=null;lamSel=0;panSel=null;paso=null;paginas={};propuestas={};hecho=null;guardarLocal('trabajos','1');
-    document.body.className='';$('inicio').hidden=$('logo').hidden=true;$('editor').hidden=$('volver').hidden=$('etapas').hidden=$('copia').hidden=$('deshacer').hidden=false;
+    document.body.className='';$('video').pause();$('inicio').hidden=$('logo').hidden=true;$('editor').hidden=$('volver').hidden=$('etapas').hidden=$('copia').hidden=$('deshacer').hidden=false;
     $('tira').replaceChildren(...F.paginas.map(([w,a],i)=>h('button',{type:'button','data-p':i+1,'aria-label':T('Página {0}',i+1),onclick:()=>irA(i+1)},foto(i+1,20,{width:60,height:Math.round(60*a/w)}),h('span',{},i+1),h('em',{}))));
     const c=obra.claves.some(c=>c.zonas.length);
     modo='';ir(etapa||(!c?'clave':!obra.laminas.length?'figuras':'revisar'));
@@ -864,7 +866,9 @@ $('lupa').onclick=e=>{if(e.target===$('lupa'))$('lupa').close()};
 const tono=t=>{document.documentElement.classList.toggle('noche',t==='noche');$('tono').textContent=T(t==='noche'?'Modo claro':'Modo oscuro')};
 $('tono').onclick=()=>{const t=document.documentElement.classList.contains('noche')?'dia':'noche';guardarLocal('gabineteTono',t);tono(t)};
 const fijos=[...document.querySelectorAll('[data-t],[title],[aria-label]')].map(e=>[e,'t'in e.dataset?e.textContent:null,e.getAttribute('title'),e.getAttribute('aria-label')]);
-function traducirFijos(){for(const[e,t,ti,al]of fijos){if(t)e.textContent=T(t);if(ti)e.title=T(ti);if(al)e.setAttribute('aria-label',T(al))}tono(leerLocal('gabineteTono'));ejemplos()}
+/* solo en la web: el editor local no trae los videos */
+function tutorial(){const v=$('video'),l=document.documentElement.lang;$('tutorial').hidden=!WEB;if(!WEB||v.lang===l)return;v.lang=l;v.poster=`video/tutorial-${l}.jpg`;v.src=`video/tutorial-${l}.mp4`}
+function traducirFijos(){for(const[e,t,ti,al]of fijos){if(t)e.textContent=T(t);if(ti)e.title=T(ti);if(al)e.setAttribute('aria-label',T(al))}tono(leerLocal('gabineteTono'));ejemplos();tutorial()}
 $('ajustes').prepend(TEXTOS.botones(()=>{traducirFijos();if(id){[...$('tira').children].forEach((b,i)=>b.setAttribute('aria-label',T('Página {0}',i+1)));panel(true);pintar()}else inicio()}));
 traducirFijos();
 /* #trabajo/etapa: al recargar se vuelve a donde se estaba */

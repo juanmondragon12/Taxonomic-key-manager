@@ -4,7 +4,7 @@ const RAIZ=new URL('./',location.href).href, PIEZAS='piezas-0.29.4';
 oninstall=()=>skipWaiting();
 onactivate=e=>e.waitUntil((async()=>{for(const c of await caches.keys())if(c.startsWith('piezas-')&&c!==PIEZAS)await caches.delete(c);await clients.claim()})());
 onfetch=e=>{
-  const u=e.request.url.split(/[?#]/)[0];if(e.request.method!=='GET'||!u.startsWith(RAIZ))return;
+  const u=e.request.url.split(/[?#]/)[0];if(e.request.method!=='GET'||!u.startsWith(RAIZ)||u.endsWith('.mp4'))return; // el video va directo: Safari lo pide por partes y no debe ocupar la copia sin internet
   const r=u.slice(RAIZ.length);
   if(r.startsWith('ver/'))e.respondWith((async()=>await(await caches.open('ver')).match(u)||new Response('',{status:404}))());
   else if(r.startsWith('py/'))e.respondWith((async()=>{const c=await caches.open(PIEZAS),g=await c.match(u);if(g)return g;const n=await fetch(e.request);if(n.ok)await c.put(u,n.clone()).catch(()=>{});return n})());
