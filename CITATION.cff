@@ -9,6 +9,8 @@ authors:
     email: mondragonocampos@gmail.com
     orcid: https://orcid.org/0009-0006-1179-9294
 version: 1.0.0
+date-released: 2026-12-31
+doi: 10.5281/zenodo.25835977
 license: AGPL-3.0-only
 repository-code: https://github.com/juanmondragon12/Taxonomic-key-manager
 url: https://juanmondragon12.github.io/Taxonomic-key-manager/

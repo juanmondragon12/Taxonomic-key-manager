@@ -55,7 +55,7 @@ To run your own copy, download the repository and run `python -m http.server` in
 
 ## Author, citation and licence
 
-Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org/0009-0006-1179-9294). To cite it, use **Cite this repository**, in the right column of this page.
+Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org/0009-0006-1179-9294). To cite it, use **Cite this repository**, in the right column of this page. DOI: [doi.org/10.5281/zenodo.25835977](https://doi.org/10.5281/zenodo.25835977), which always leads to the latest version.
 
 [AGPL-3.0](LICENSE): you may use, copy and modify it. If you share a modified version, or offer it as a web page, you must share its code under the same licence. The keys you prepare are not covered by this licence.
 

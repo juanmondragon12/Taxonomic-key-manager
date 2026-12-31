@@ -55,7 +55,7 @@ Para tener tu propia copia, descarga el repositorio y corre `python -m http.serv
 
 ## Autor, cita y licencia
 
-Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org/0009-0006-1179-9294). Para citarlo, usa **Cite this repository**, en la columna derecha de esta página.
+Juan Sebastián Mondragón Ocampo, [ORCID 0009-0006-1179-9294](https://orcid.org/0009-0006-1179-9294). Para citarlo, usa **Cite this repository**, en la columna derecha de esta página. DOI: [doi.org/10.5281/zenodo.25835977](https://doi.org/10.5281/zenodo.25835977), que siempre lleva a la versión más reciente.
 
 [AGPL-3.0](LICENSE): puedes usarlo, copiarlo y modificarlo. Si compartes una versión modificada, o la ofreces como página web, debes compartir su código con la misma licencia. Las claves que prepares no quedan bajo esta licencia.
 
